@@ -36,7 +36,6 @@ const silverBenefits: Benefit[] = [
   { title: "Poin Sambutan Member", icon: "points" },
   { title: "Layanan Member via WhatsApp", icon: "chat" },
   { title: "Welcome Drink Tradisional", icon: "drink" },
-  { title: "Harga Khusus Member", icon: "tag" },
 ];
 
 const goldBenefits: Benefit[] = [
