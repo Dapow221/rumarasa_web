@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   StatusPill,
   actionBtn,
@@ -9,6 +10,7 @@ import {
   waChat,
 } from "./AdminShell";
 import { MemberCardLink, type MemberCardActions } from "./MemberCardLink";
+import { MemberPurchases, rupiah } from "./MemberPurchases";
 
 export type MemberStatus = "pending" | "active" | "rejected" | "suspended";
 export type MemberTier = "silver" | "gold" | "platinum";
@@ -26,6 +28,9 @@ export interface Member {
   card_token: string | null;
   card_sent_at: string | null;
   created_at: string;
+  /** Missing when the API predates member purchases. */
+  spent_this_year?: number;
+  points?: number;
 }
 
 export type MemberPatch = Partial<Pick<Member, "status" | "tier">>;
@@ -42,10 +47,13 @@ interface MemberCardProps {
   busy: boolean;
   onUpdate: (patch: MemberPatch, doneMessage: string) => void;
   onDelete: () => void;
+  onPurchasesChanged: () => Promise<void>;
   card: MemberCardActions;
 }
 
-export function MemberCard({ member: m, busy, onUpdate, onDelete, card }: MemberCardProps) {
+export function MemberCard({ member: m, busy, onUpdate, onDelete, onPurchasesChanged, card }: MemberCardProps) {
+  const [showPurchases, setShowPurchases] = useState(false);
+  const hasPurchases = m.member_no !== null && m.points !== undefined;
   return (
     <article className="border border-line bg-cream-card p-4 md:p-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -75,6 +83,18 @@ export function MemberCard({ member: m, busy, onUpdate, onDelete, card }: Member
           <dt className="sr-only">Alamat</dt>
           <dd>{m.address}</dd>
         </div>
+        {hasPurchases && (
+          <>
+            <div>
+              <dt className="inline">Belanja tahun ini: </dt>
+              <dd className="inline font-medium text-espresso">{rupiah(m.spent_this_year ?? 0)}</dd>
+            </div>
+            <div>
+              <dt className="inline">Poin: </dt>
+              <dd className="inline font-medium text-espresso">{m.points?.toLocaleString("id-ID")}</dd>
+            </div>
+          </>
+        )}
       </dl>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {m.status === "pending" && (
@@ -130,6 +150,16 @@ export function MemberCard({ member: m, busy, onUpdate, onDelete, card }: Member
             <option value="platinum">Platinum</option>
           </select>
         </label>
+        {hasPurchases && (
+          <button
+            type="button"
+            aria-expanded={showPurchases}
+            onClick={() => setShowPurchases((v) => !v)}
+            className={actionBtn}
+          >
+            {showPurchases ? "Tutup Belanja" : "Belanja & Poin"}
+          </button>
+        )}
         {m.status === "active" && (
           <MemberCardLink token={m.card_token} sentAt={m.card_sent_at} busy={busy} actions={card} />
         )}
@@ -142,6 +172,7 @@ export function MemberCard({ member: m, busy, onUpdate, onDelete, card }: Member
           Hapus
         </button>
       </div>
+      {hasPurchases && showPurchases && <MemberPurchases member={m} onChanged={onPurchasesChanged} />}
     </article>
   );
 }

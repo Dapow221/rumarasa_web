@@ -201,6 +201,7 @@ export default function AdminMembersPage() {
               busy={busyId === m.id}
               onUpdate={(patch, done) => void update(m, patch, done)}
               onDelete={() => void remove(m)}
+              onPurchasesChanged={load}
               card={{
                 onCreate: () => void cardAction(m, "POST", "", "Kartu dibuat ✓"),
                 onEmail: () => void cardAction(m, "POST", "/email", `Kartu terkirim ke ${m.email} ✓`),
