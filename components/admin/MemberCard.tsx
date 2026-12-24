@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   StatusPill,
   actionBtn,
@@ -53,6 +53,7 @@ interface MemberCardProps {
 
 export function MemberCard({ member: m, busy, onUpdate, onDelete, onPurchasesChanged, card }: MemberCardProps) {
   const [showPurchases, setShowPurchases] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
   const hasPurchases = m.member_no !== null && m.points !== undefined;
   return (
     <article className="border border-line bg-cream-card p-4 md:p-5">
@@ -118,13 +119,8 @@ export function MemberCard({ member: m, busy, onUpdate, onDelete, onPurchasesCha
           </>
         )}
         {m.status === "active" && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onUpdate({ status: "suspended" }, "Member ditangguhkan")}
-            className={actionBtn}
-          >
-            Tangguhkan
+          <button type="button" disabled={busy} onClick={card.onShare} className={primaryActionBtn}>
+            Bagikan Kartu Member
           </button>
         )}
         {(m.status === "suspended" || m.status === "rejected") && (
@@ -132,12 +128,30 @@ export function MemberCard({ member: m, busy, onUpdate, onDelete, onPurchasesCha
             type="button"
             disabled={busy}
             onClick={() => onUpdate({ status: "active" }, "Member diaktifkan ✓")}
-            className={actionBtn}
+            className={primaryActionBtn}
           >
             Aktifkan
           </button>
         )}
-        <label className="flex items-center gap-2 text-xs tracking-[1px] text-cocoa uppercase">
+        {hasPurchases && (
+          <button
+            type="button"
+            aria-expanded={showPurchases}
+            onClick={() => setShowPurchases((v) => !v)}
+            className={actionBtn}
+          >
+            {showPurchases ? "Tutup Belanja" : "Belanja & Poin"}
+          </button>
+        )}
+        <button
+          type="button"
+          aria-expanded={showOptions}
+          onClick={() => setShowOptions((v) => !v)}
+          className={actionBtn}
+        >
+          {showOptions ? "Tutup Opsi" : "Opsi Lain"}
+        </button>
+        <label className="flex items-center gap-2 text-xs tracking-[1px] text-cocoa uppercase sm:ml-auto">
           Tier
           <select
             value={m.tier}
@@ -150,29 +164,49 @@ export function MemberCard({ member: m, busy, onUpdate, onDelete, onPurchasesCha
             <option value="platinum">Platinum</option>
           </select>
         </label>
-        {hasPurchases && (
-          <button
-            type="button"
-            aria-expanded={showPurchases}
-            onClick={() => setShowPurchases((v) => !v)}
-            className={actionBtn}
-          >
-            {showPurchases ? "Tutup Belanja" : "Belanja & Poin"}
-          </button>
-        )}
-        {m.status === "active" && (
-          <MemberCardLink token={m.card_token} sentAt={m.card_sent_at} busy={busy} actions={card} />
-        )}
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => onDelete()}
-          className="ml-auto cursor-pointer text-xs tracking-[1px] text-red-700 uppercase hover:underline"
-        >
-          Hapus
-        </button>
       </div>
+      {showOptions && (
+        <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
+          {m.status === "active" && (
+            <OptionRow label="Kartu">
+              <MemberCardLink token={m.card_token} busy={busy} actions={card} />
+              {m.card_sent_at && (
+                <span className="text-xs text-cocoa">Terkirim {formatTimestamp(m.card_sent_at)}</span>
+              )}
+            </OptionRow>
+          )}
+          <OptionRow label="Akun">
+            {m.status === "active" && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onUpdate({ status: "suspended" }, "Member ditangguhkan")}
+                className={actionBtn}
+              >
+                Tangguhkan
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onDelete}
+              className="cursor-pointer rounded-full border border-red-700/40 px-3.5 py-1.5 text-xs tracking-[1px] text-red-700 uppercase transition-colors hover:border-red-700 disabled:opacity-50"
+            >
+              Hapus Member
+            </button>
+          </OptionRow>
+        </div>
+      )}
       {hasPurchases && showPurchases && <MemberPurchases member={m} onChanged={onPurchasesChanged} />}
     </article>
+  );
+}
+
+function OptionRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="w-full text-xs text-cocoa sm:w-14">{label}</span>
+      {children}
+    </div>
   );
 }

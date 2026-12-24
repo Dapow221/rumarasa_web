@@ -1,8 +1,9 @@
 "use client";
 
-import { actionBtn, formatTimestamp, primaryActionBtn } from "./AdminShell";
+import { actionBtn } from "./AdminShell";
 
 export interface MemberCardActions {
+  onShare: () => void;
   onCreate: () => void;
   onEmail: () => void;
   onSend: () => void;
@@ -13,44 +14,27 @@ export interface MemberCardActions {
 
 interface MemberCardLinkProps {
   token: string | null;
-  sentAt: string | null;
   busy: boolean;
   actions: MemberCardActions;
 }
 
-/** Card-link controls for an active member, mirroring the voucher link flow. */
-export function MemberCardLink({ token, sentAt, busy, actions: a }: MemberCardLinkProps) {
-  const emailButton = (
-    <button type="button" disabled={busy} onClick={a.onEmail} className={primaryActionBtn}>
-      Kirim Kartu via Email
+/** The less-used card actions for an active member; sharing the image is on the card itself. */
+export function MemberCardLink({ token, busy, actions: a }: MemberCardLinkProps) {
+  const buttons = token
+    ? [
+        { label: "Kirim Link via WA", onClick: a.onSend },
+        { label: "Kirim via Email", onClick: a.onEmail },
+        { label: "Lihat Kartu", onClick: a.onOpen },
+        { label: "Salin Link", onClick: a.onCopy },
+        { label: "Hapus Link", onClick: a.onRemove },
+      ]
+    : [
+        { label: "Buat Link Kartu", onClick: a.onCreate },
+        { label: "Kirim via Email", onClick: a.onEmail },
+      ];
+  return buttons.map((b) => (
+    <button key={b.label} type="button" disabled={busy} onClick={b.onClick} className={actionBtn}>
+      {b.label}
     </button>
-  );
-  if (!token) {
-    return (
-      <>
-        {emailButton}
-        <button type="button" disabled={busy} onClick={a.onCreate} className={actionBtn}>
-          Buat Kartu
-        </button>
-      </>
-    );
-  }
-  return (
-    <>
-      {emailButton}
-      <button type="button" disabled={busy} onClick={a.onSend} className={actionBtn}>
-        Kirim via WA
-      </button>
-      <button type="button" disabled={busy} onClick={a.onOpen} className={actionBtn}>
-        Lihat Kartu
-      </button>
-      <button type="button" disabled={busy} onClick={a.onCopy} className={actionBtn}>
-        Salin Link
-      </button>
-      <button type="button" disabled={busy} onClick={a.onRemove} className={actionBtn}>
-        Hapus Link
-      </button>
-      {sentAt && <span className="text-xs text-cocoa">Kartu terkirim {formatTimestamp(sentAt)}</span>}
-    </>
-  );
+  ));
 }

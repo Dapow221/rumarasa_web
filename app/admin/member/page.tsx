@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAdmin } from "@/components/admin/AdminProvider";
 import { AdminShell, FilterChips, Pager, actionBtn, type ListMeta } from "@/components/admin/AdminShell";
 import {
@@ -11,6 +11,7 @@ import {
   type MemberStatus,
 } from "@/components/admin/MemberCard";
 import { memberCardMessage, memberCardUrl } from "@/lib/memberCard";
+import { fetchCardImage, shareOrDownload } from "@/lib/shareCard";
 import { apiError } from "@/lib/apiError";
 
 const filters: { value: MemberStatus | ""; label: string }[] = [
@@ -31,6 +32,8 @@ export default function AdminMembersPage() {
   const [meta, setMeta] = useState<ListMeta | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [revision, setRevision] = useState(0);
+  /** Card image kept for a second tap when the browser refused the first share. */
+  const readyCard = useRef<{ key: string; file: File } | null>(null);
 
   // Debounce the search box so typing doesn't fire a request per keystroke.
   useEffect(() => {
@@ -126,6 +129,45 @@ export default function AdminMembersPage() {
     void cardAction(m, "POST", "/sent", "Ditandai terkirim ✓");
   };
 
+  /** Shares the card as an image, creating the card link first if there is none. */
+  const shareCard = async (m: Member) => {
+    setBusyId(m.id);
+    try {
+      let token = m.card_token;
+      if (!token) {
+        const res = await apiFetch(`/api/v1/admin/members/${m.id}/card`, { method: "POST" });
+        if (!res.ok) {
+          notify(await apiError(res, "Gagal membuat kartu"));
+          return;
+        }
+        token = ((await res.json()) as { data: Member }).data.card_token!;
+      }
+      // The tier is part of the key so an upgrade never shares the old card.
+      const key = `${token}:${m.tier}`;
+      const file =
+        readyCard.current?.key === key
+          ? readyCard.current.file
+          : await fetchCardImage(token, `kartu-member-${m.member_no}.png`);
+      readyCard.current = null;
+
+      const outcome = await shareOrDownload(file);
+      if (outcome === "tap-again") {
+        readyCard.current = { key, file };
+        notify("Kartu siap, tekan sekali lagi untuk membagikan");
+      } else if (outcome === "downloaded") {
+        notify("Gambar kartu diunduh, lampirkan di chat WhatsApp");
+      } else if (outcome === "shared") {
+        await apiFetch(`/api/v1/admin/members/${m.id}/card/sent`, { method: "POST" });
+        notify("Kartu dibagikan ✓");
+      }
+      await load();
+    } catch {
+      notify("Gagal membagikan kartu");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const copyCard = async (m: Member) => {
     const url = memberCardUrl(m.card_token!);
     try {
@@ -203,6 +245,7 @@ export default function AdminMembersPage() {
               onDelete={() => void remove(m)}
               onPurchasesChanged={load}
               card={{
+                onShare: () => void shareCard(m),
                 onCreate: () => void cardAction(m, "POST", "", "Kartu dibuat ✓"),
                 onEmail: () => void cardAction(m, "POST", "/email", `Kartu terkirim ke ${m.email} ✓`),
                 onSend: () => sendCard(m),
