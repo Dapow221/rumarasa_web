@@ -138,7 +138,7 @@ export function MemberCard({ member: m, busy, onUpdate, onDelete, onPurchasesCha
           </button>
         )}
         <label className="flex items-center gap-2 text-xs tracking-[1px] text-cocoa uppercase">
-          {m.status === "pending" ? "Tier diminta" : "Tier"}
+          Tier
           <select
             value={m.tier}
             disabled={busy}

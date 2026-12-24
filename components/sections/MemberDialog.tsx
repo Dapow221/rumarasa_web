@@ -3,8 +3,6 @@
 import { useState, type FormEvent } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { CheckboxField, Honeypot, SubmitButton, TextAreaField, TextField } from "@/components/ui/Field";
-import { TierPicker } from "@/components/membership/TierPicker";
-import type { TierId } from "@/lib/membership";
 import { submitForm, type SubmitResult } from "@/lib/submit";
 
 interface MemberDialogProps {
@@ -33,7 +31,6 @@ export function MemberDialog({ label, triggerClassName }: MemberDialogProps) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const get = (key: string) => String(f.get(key) ?? "");
-    const tier = (get("tier") || "silver") as TierId;
 
     setEmail(get("email"));
 
@@ -47,7 +44,6 @@ export function MemberDialog({ label, triggerClassName }: MemberDialogProps) {
           phone: get("telepon"),
           birthday: get("lahir"),
           address: get("alamat"),
-          tier,
           consent: f.get("persetujuan") === "on",
           website: get("website"),
         },
@@ -92,7 +88,6 @@ export function MemberDialog({ label, triggerClassName }: MemberDialogProps) {
         ) : (
           <form onSubmit={handleSubmit} className="relative flex flex-col gap-4">
             <Honeypot />
-            <TierPicker name="tier" />
             <TextField
               label="Nama Lengkap"
               name="nama"
