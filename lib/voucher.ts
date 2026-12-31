@@ -3,11 +3,6 @@ export function rupiah(n: number): string {
   return "Rp" + new Intl.NumberFormat("id-ID").format(n);
 }
 
-/** 100000 → "100K", 1500000 → "1,5JT" — the short amount in the voucher title. */
-export function shortRupiah(n: number): string {
-  const fmt = (x: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 }).format(x);
-  return n >= 1_000_000 ? `${fmt(n / 1_000_000)}JT` : `${fmt(n / 1000)}K`;
-}
 
 /** `2026-12-31` → `31 Des 2026`, read as a calendar date (no timezone shift). */
 export function voucherDay(isoDate: string): string {
@@ -20,22 +15,31 @@ export function voucherLinkUrl(token: string): string {
   return `${window.location.origin}/voucher/${token}`;
 }
 
-/** WhatsApp gift message for a member, in Rumarasa's house format. */
-export function memberVoucherMessage(v: { amount: number; code: string }, name: string, email: string): string {
+/** WhatsApp message for a member's voucher, worded like the member card message. */
+export function memberVoucherMessage(
+  v: { amount: number; code: string; expires_at: string | null },
+  member: { name: string; member_no: string | null },
+): string {
   return [
-    `GIFT VOUCHER ${shortRupiah(v.amount)}`,
-    `NAMA                : ${name}`,
-    `NO VOUCHER  : ${v.code}`,
-    `EMAIL              : ${email}`,
-  ].join("\n");
+    `Halo ${member.name}, berikut voucher Keluarga Rumarasa Anda.`,
+    member.member_no && `NO MEMBER : ${member.member_no}`,
+    `VOUCHER : ${rupiah(v.amount)}`,
+    `NO VOUCHER : ${v.code}`,
+    v.expires_at && `BERLAKU S/D : ${voucherDay(v.expires_at)}`,
+    "\nTunjukkan voucher ini ke kasir sebelum melakukan pembayaran.",
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 /** WhatsApp message carrying a link voucher to someone who isn't a member. */
 export function linkVoucherMessage(v: { amount: number; expires_at: string | null }, url: string): string {
   return [
-    `GIFT VOUCHER ${shortRupiah(v.amount)}`,
+    "Halo, berikut voucher Rumarasa Nusantara untuk Anda.",
+    `VOUCHER : ${rupiah(v.amount)}`,
     v.expires_at && `BERLAKU S/D : ${voucherDay(v.expires_at)}`,
-    `LINK                  : ${url}`,
+    `LINK : ${url}`,
+    "\nBuka link ini saat di kasir, isi data Anda, lalu tunjukkan layarnya ke kasir.",
   ]
     .filter(Boolean)
     .join("\n");

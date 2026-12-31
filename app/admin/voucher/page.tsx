@@ -91,7 +91,7 @@ export default function AdminVouchersPage() {
     // A member gets the chat opened straight to their number; a link goes to
     // whoever the owner picks in WhatsApp's own contact chooser.
     const href = v.member
-      ? `https://wa.me/${v.member.phone}?text=${encodeURIComponent(memberVoucherMessage(v, v.member.name, v.member.email))}`
+      ? `https://wa.me/${v.member.phone}?text=${encodeURIComponent(memberVoucherMessage(v, v.member))}`
       : `https://wa.me/?text=${encodeURIComponent(linkVoucherMessage(v, voucherLinkUrl(v.link_token!)))}`;
     // Open WhatsApp inside the click handler so the popup blocker allows it.
     window.open(href, "_blank", "noopener");
