@@ -25,7 +25,6 @@ const filters: { value: VoucherFilter | ""; label: string }[] = [
 
 const inputCls = "w-full border border-line bg-cream px-3.5 py-2 text-sm outline-none focus:border-copper";
 
-/** Reads `{ error: { message } }` from a failed API response. */
 export default function AdminVouchersPage() {
   const { isAdmin, apiFetch, notify, confirm } = useAdmin();
   const [status, setStatus] = useState<VoucherFilter | "">("active");
@@ -91,7 +90,7 @@ export default function AdminVouchersPage() {
     // A member gets the chat opened straight to their number; a link goes to
     // whoever the owner picks in WhatsApp's own contact chooser.
     const href = v.member
-      ? `https://wa.me/${v.member.phone}?text=${encodeURIComponent(memberVoucherMessage(v, v.member))}`
+      ? `https://wa.me/${v.member.phone}?text=${encodeURIComponent(memberVoucherMessage(v.member, voucherLinkUrl(v.member_token!)))}`
       : `https://wa.me/?text=${encodeURIComponent(linkVoucherMessage(v, voucherLinkUrl(v.link_token!)))}`;
     // Open WhatsApp inside the click handler so the popup blocker allows it.
     window.open(href, "_blank", "noopener");
@@ -100,7 +99,7 @@ export default function AdminVouchersPage() {
 
   const copyLink = async (v: Voucher) => {
     try {
-      await navigator.clipboard.writeText(voucherLinkUrl(v.link_token!));
+      await navigator.clipboard.writeText(voucherLinkUrl((v.member ? v.member_token : v.link_token)!));
       notify("Link disalin ✓");
     } catch {
       notify("Gagal menyalin link — coba lagi");

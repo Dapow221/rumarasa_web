@@ -26,7 +26,10 @@ export interface Voucher {
     status: MemberStatus;
     tier: MemberTier;
   } | null;
+  /** Link for a non-member, who redeems the voucher online. */
   link_token: string | null;
+  /** Link that shows a member their voucher; the cashier redeems it. */
+  member_token: string | null;
   recipient: { name: string; phone: string | null; email: string } | null;
   redeemed_via: "cashier" | "link" | null;
   assigned_at: string | null;
@@ -80,7 +83,10 @@ export function VoucherCard({ voucher: v, busy, ...a }: { voucher: Voucher; busy
         {state === "active" && v.member && memberUsable && (
           <>
             <button type="button" disabled={busy} onClick={a.onSend} className={primaryActionBtn}>
-              {v.sent_at ? "Kirim Ulang WA" : "Kirim via WhatsApp"}
+              {v.sent_at ? "Kirim Ulang Link via WA" : "Kirim Link via WA"}
+            </button>
+            <button type="button" disabled={busy} onClick={a.onCopyLink} className={actionBtn}>
+              Salin Link
             </button>
             <button type="button" disabled={busy} onClick={a.onRedeem} className={actionBtn}>
               Tandai Terpakai

@@ -10,22 +10,33 @@ export function voucherDay(isoDate: string): string {
   return new Date(y, m - 1, d).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
 }
 
-/** Public redeem page for a link voucher, on whichever site the admin is using. */
+/** API timestamp → `2 Jan 2027, 14.05 WIB` */
+export function voucherTime(iso: string): string {
+  const time = new Date(iso).toLocaleString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+  });
+  return `${time} WIB`;
+}
+
+/** Public page for a voucher link, on whichever site the admin is using. */
 export function voucherLinkUrl(token: string): string {
   return `${window.location.origin}/voucher/${token}`;
 }
 
 /** WhatsApp message for a member's voucher, worded like the member card message. */
 export function memberVoucherMessage(
-  v: { amount: number; code: string; expires_at: string | null },
   member: { name: string; member_no: string | null },
+  url: string,
 ): string {
   return [
     `Halo ${member.name}, berikut voucher Keluarga Rumarasa Anda.`,
     member.member_no && `NO MEMBER : ${member.member_no}`,
-    `VOUCHER : ${rupiah(v.amount)}`,
-    `NO VOUCHER : ${v.code}`,
-    v.expires_at && `BERLAKU S/D : ${voucherDay(v.expires_at)}`,
+    `VOUCHER     : ${url}`,
     "\nTunjukkan voucher ini ke kasir sebelum melakukan pembayaran.",
   ]
     .filter(Boolean)

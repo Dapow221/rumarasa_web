@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { MemberVoucher } from "@/components/voucher/MemberVoucher";
 import { VoucherProof } from "@/components/voucher/VoucherProof";
 import { VoucherRedeemForm } from "@/components/voucher/VoucherRedeemForm";
 import { fetchLinkVoucher, type LinkVoucher } from "@/lib/voucherApi";
@@ -27,6 +28,8 @@ export default function VoucherLinkPage() {
         <Notice title="Voucher tidak ditemukan">Link ini tidak berlaku atau sudah dihapus.</Notice>
       ) : voucher === "error" ? (
         <Notice title="Tidak bisa memuat voucher">Periksa koneksi Anda lalu muat ulang halaman ini.</Notice>
+      ) : voucher.member && (voucher.status === "active" || voucher.status === "redeemed") ? (
+        <MemberVoucher voucher={voucher} owner={voucher.member} />
       ) : voucher.status === "redeemed" ? (
         <VoucherProof voucher={voucher} />
       ) : (

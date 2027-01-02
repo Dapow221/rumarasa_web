@@ -1,7 +1,11 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
-/** What the API shows a link holder; code and name appear once redeemed. */
+/**
+ * What the API shows a link holder. With a `member` the cashier redeems it and the
+ * code is always there; otherwise code and name appear once redeemed.
+ */
 export interface LinkVoucher {
+  member: { name: string; member_no: string | null } | null;
   amount: number;
   expires_at: string | null;
   note: string;
